@@ -6,13 +6,13 @@ const app = express()
 app.use(cors())
 app.use(express.json())
 
-// Railway יוצר את MONGO_URL בשירות ה-MongoDB.
-// בשירות השרת מפנים אליו: ${{MongoDB.MONGO_URL}}
 await mongoose.connect(process.env.MONGO_URL, { dbName: 'tasksdb' })
 
+// תרגיל 2: הוספת שדה priority ל-Schema
 const Task = mongoose.model('Task', new mongoose.Schema({
   title: { type: String, required: true },
-  done: { type: Boolean, default: false }
+  done: { type: Boolean, default: false },
+  priority: { type: Number, default: 1 }
 }))
 
 app.get('/', (req, res) => {
@@ -23,10 +23,16 @@ app.get('/api/tasks', async (req, res) => {
   res.json(await Task.find())
 })
 
+// אתגר: נתיב שמחזיר רק משימות שבוצעו (חשוב למקם לפני :id!)
+app.get('/api/tasks/done', async (req, res) => {
+  res.json(await Task.find({ done: true }))
+})
+
+// עדכון ה-POST כדי שיקבל גם priority אם נשלח
 app.post('/api/tasks', async (req, res) => {
-  const { title } = req.body
+  const { title, priority } = req.body
   if (!title) return res.status(400).json({ error: 'title is required' })
-  res.status(201).json(await Task.create({ title }))
+  res.status(201).json(await Task.create({ title, priority }))
 })
 
 app.put('/api/tasks/:id', async (req, res) => {
